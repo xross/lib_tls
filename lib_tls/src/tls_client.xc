@@ -69,6 +69,7 @@ typedef struct {
   int rx_notified;
   int tx_wanted;
   int tx_blocked;
+  int peer_closed;    // The server closed TCP: report the close once its data has been read
 } conn_t;
 
 typedef enum {
@@ -273,6 +274,13 @@ void tls_client(server tls_if i_tls[n_tls], static const unsigned n_tls,
           case XTCP_TIMED_OUT:
           case XTCP_ABORTED:
           case XTCP_CLOSED:
+            if (event == XTCP_CLOSED && c >= 0 && conn[c].state == CONN_OPEN) {
+              // lib_xtcp keeps the data received before the close until the
+              // socket is closed: keep reading it, and report the close when
+              // the application has read everything (see below)
+              conn[c].peer_closed = 1;
+              break;
+            }
             if (event == XTCP_CLOSED) {
               i_xtcp.close(id);
             }
@@ -393,6 +401,7 @@ void tls_client(server tls_if i_tls[n_tls], static const unsigned n_tls,
           conn[k].rx_notified = 0;
           conn[k].tx_wanted = 0;
           conn[k].tx_blocked = 0;
+          conn[k].peer_closed = 0;
           conn[k].deadline = ticks + TLS_CONNECT_TIMEOUT_S * TICKS_PER_S;
           tmr :> conn[k].start_time;
           conn[k].state = (tls_engine_get_time() != 0) ? CONN_DNS : CONN_WAIT_TIME;
@@ -571,6 +580,7 @@ void tls_client(server tls_if i_tls[n_tls], static const unsigned n_tls,
 
       // Move data between xtcp, the engine and the application
       if ((conn[k].state == CONN_TLS || conn[k].state == CONN_OPEN) && conn[k].sock >= 0) {
+        int net_empty = 0;    // xtcp had no more data
         for (unsigned pass = 0; pass < 8; pass++) {
           unsigned moved = 0;
 
@@ -578,6 +588,7 @@ void tls_client(server tls_if i_tls[n_tls], static const unsigned n_tls,
           while (tls_engine_net_rx_space(k) >= TLS_ENGINE_NET_CHUNK) {
             const int32_t n = i_xtcp.recv(conn[k].sock, net_buf, sizeof(net_buf));
             if (n <= 0) {
+              net_empty = 1;
               break;
             }
             if (TLS_TRACE) {
@@ -630,6 +641,18 @@ void tls_client(server tls_if i_tls[n_tls], static const unsigned n_tls,
           if (moved == 0) {
             break;
           }
+        }
+
+        // The server closed the connection and everything it sent has been
+        // decrypted and read: report the close
+        if (conn[k].state == CONN_OPEN && conn[k].peer_closed && net_empty &&
+            tls_engine_net_rx_count(k) == 0 && tls_engine_app_rx_count(k) == 0) {
+          tls_engine_close(k);
+          i_xtcp.close(conn[k].sock);
+          conn[k].sock = -1;
+          conn[k].state = CONN_CLOSED;
+          conn[k].error = TLS_ERROR_CLOSED;
+          PUSH_EVENT(conn[k].owner, TLS_EVENT_CLOSED, k);
         }
       }
 

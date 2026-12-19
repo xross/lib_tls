@@ -10,6 +10,9 @@ lib_tls change log
   * ADDED: tools/make_ca_header.py, make_test_certs.sh and run_test_servers.sh
   * ADDED: tools/make_ca_header.py skips certificates signed with SHA-1 or MD5,
     which lib_mbedtls cannot parse
+  * FIXED: When the server closed the connection straight after a response,
+    data not yet read by the application was lost: the close is now reported
+    after everything received has been decrypted and read
 
   * Changes to dependencies:
 

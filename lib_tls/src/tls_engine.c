@@ -377,6 +377,11 @@ unsigned tls_engine_app_read(unsigned c, uint8_t data[], unsigned len)
   return queue_pop(&conns[c].app_rx, data, len);
 }
 
+unsigned tls_engine_net_rx_count(unsigned c)
+{
+  return conns[c].net_rx.count;
+}
+
 unsigned tls_engine_app_rx_count(unsigned c)
 {
   return conns[c].app_rx.count;

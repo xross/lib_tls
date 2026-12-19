@@ -49,6 +49,9 @@ int tls_engine_verify_failed(unsigned c);
 
 /* Network queues */
 unsigned tls_engine_net_rx_space(unsigned c);
+
+/** Received bytes not yet given to Mbed TLS. */
+unsigned tls_engine_net_rx_count(unsigned c);
 void tls_engine_net_rx_push(unsigned c, const uint8_t data[], unsigned len);
 unsigned tls_engine_net_tx_count(unsigned c);
 unsigned tls_engine_net_tx_peek(unsigned c, uint8_t data[], unsigned max_len);
