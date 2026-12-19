@@ -22,10 +22,6 @@
 #define DEBUG_UNIT LIB_TLS
 #include "debug_print.h"
 
-/* Mbed TLS calls through function pointers, so the compiler cannot
- * calculate the stack use of the functions which call it. Each of them is
- * given 4096 words (16 KB) of stack with '#pragma stackfunction'. */
-
 #define NET_RX_SIZE             (4096)
 #define NET_TX_SIZE             (6144)
 #define APP_RX_SIZE             (2048)
@@ -124,6 +120,7 @@ static unsigned queue_pop(queue_t *q, uint8_t *data, unsigned len)
 /*
  * Mbed TLS I/O callbacks
  */
+MBEDTLS_FPTRGROUP("mbedtls_ssl_bio_send")
 static int bio_send(void *ctx, const unsigned char *buf, size_t len)
 {
   connection_t *conn = (connection_t *)ctx;
@@ -131,6 +128,7 @@ static int bio_send(void *ctx, const unsigned char *buf, size_t len)
   return n == 0 ? MBEDTLS_ERR_SSL_WANT_WRITE : (int)n;
 }
 
+MBEDTLS_FPTRGROUP("mbedtls_ssl_bio_recv")
 static int bio_recv(void *ctx, unsigned char *buf, size_t len)
 {
   connection_t *conn = (connection_t *)ctx;
@@ -148,7 +146,6 @@ static void print_error(const char *what, int ret)
 /*
  * Engine
  */
-#pragma stackfunction 4096
 int tls_engine_init(const char ca_pem[], unsigned ca_len)
 {
   int ret = mbedtls_xcore_init();
@@ -185,7 +182,6 @@ int tls_engine_init(const char ca_pem[], unsigned ca_len)
   return 0;
 }
 
-#pragma stackfunction 4096
 int tls_engine_open(unsigned c, const char host[], unsigned host_len)
 {
   char hostname[TLS_HOST_MAX_LEN + 1];
@@ -302,7 +298,6 @@ static int run_open(connection_t *conn)
   return conn->state;
 }
 
-#pragma stackfunction 4096
 int tls_engine_run(unsigned c)
 {
   connection_t *conn = &conns[c];
@@ -318,7 +313,6 @@ int tls_engine_run(unsigned c)
   return conn->state;
 }
 
-#pragma stackfunction 4096
 void tls_engine_close(unsigned c)
 {
   connection_t *conn = &conns[c];
@@ -404,8 +398,6 @@ void tls_engine_set_time(uint32_t unix_seconds)
   mbedtls_xcore_set_time(unix_seconds);
 }
 
-// mbedtls_time is a function pointer, so its stack use is given here
-#pragma stackfunction 256
 uint32_t tls_engine_get_time(void)
 {
   if (!mbedtls_xcore_time_is_set()) {

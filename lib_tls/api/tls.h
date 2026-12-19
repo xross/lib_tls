@@ -134,8 +134,9 @@ typedef interface tls_if {
 
 /** TLS client task.
  *
- *  Run it on its own thread, on a tile with about 300 KB of free memory. Mbed
- *  TLS needs a stack the compiler cannot calculate; it is given 16 KB.
+ *  Run it on its own thread, on a tile with about 300 KB of free memory. The
+ *  compiler calculates its stack: lib_mbedtls puts the function pointers of
+ *  Mbed TLS in function pointer groups.
  *
  *  The trusted root certificates are given as a NUL-terminated string of one
  *  or more PEM certificates.

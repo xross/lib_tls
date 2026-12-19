@@ -1,6 +1,13 @@
 lib_tls change log
 ==================
 
+UNRELEASED
+----------
+
+  * CHANGED: The compiler calculates the stack of tls_client(), with the
+    function pointer groups of lib_mbedtls. The 16 KB set by hand with
+    #pragma stackfunction is removed: the example needs 6.9 KB
+
 0.1.0
 -----
 
