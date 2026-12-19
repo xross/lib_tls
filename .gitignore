@@ -1,0 +1,40 @@
+# Build output
+**/build/
+**/bin/
+*.o
+*.xe
+*.a
+*.s
+*.i
+*.xi
+*.xmt
+*.vcd
+*.log
+**/run_*.log
+
+# Generated WF200 flash data image
+*.wf200.bin
+
+# WiFi credentials: NEVER commit these. Copy wifi_credentials.h.example to
+# wifi_credentials.h and fill in your own network details.
+wifi_credentials.h
+
+# Documentation output
+**/_build/
+**/pdf/
+**/html/
+
+# Python
+*.pyc
+__pycache__/
+.venv/
+
+# Editors / OS
+*.swp
+.DS_Store
+**/.settings*
+.vscode/
+
+# Local TLS test certificates and keys (tools/make_test_certs.sh)
+test_certs/
+test_ca.h
