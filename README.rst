@@ -4,7 +4,7 @@
 lib_tls: TLS client
 ####################
 
-:vendor: XMOS
+:vendor: xross
 :version: 0.1.0
 :scope: Experimental
 :description: TLS 1.2 / 1.3 client over lib_xtcp, using Mbed TLS
@@ -70,10 +70,10 @@ Required tools
 Required libraries (dependencies)
 *********************************
 
-* `lib_mbedtls <https://www.github.com/xross/lib_mbedtls>`_
-* `lib_xtcp <https://www.xmos.com/libraries/lib_xtcp>`_
-* `lib_logging <https://www.xmos.com/libraries/lib_logging>`_
-* `lib_xassert <https://www.xmos.com/libraries/lib_xassert>`_
+* `lib_mbedtls <https://www.github.com/xross/lib_mbedtls>`_ (https://www.github.com/xross/lib_mbedtls)
+* `lib_xtcp <https://www.xmos.com/libraries/lib_xtcp>`_ (https://www.xmos.com/libraries/lib_xtcp)
+* `lib_logging <https://www.xmos.com/libraries/lib_logging>`_ (https://www.xmos.com/libraries/lib_logging)
+* `lib_xassert <https://www.xmos.com/libraries/lib_xassert>`_ (https://www.xmos.com/libraries/lib_xassert)
 
 *************************
 Related application notes
