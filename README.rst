@@ -44,8 +44,9 @@ Known issues
 
 * **Needs a fix to lib_xtcp 7.0.1.** ``lib_xtcp`` does not set the lwIP callback argument of a
   TCP socket created for ``connect()``, so its events go to socket 0 and the connection never
-  completes (unless it happens to be socket 0). The fix is a ``tcp_arg()`` call in
-  ``shim_new_socket()``.
+  completes (unless it happens to be socket 0). Until the fix
+  (`xmos/lib_xtcp#74 <https://github.com/xmos/lib_xtcp/pull/74>`_) is released, ``lib_tls``
+  depends on the ``fix/tcp-client-socket-arg`` branch of ``xross/lib_xtcp``.
 * TLS session resumption is not supported: each connection performs a full handshake
   (about 0.4 s to an RSA server).
 * Client certificates are not supported.

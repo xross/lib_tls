@@ -1,6 +1,6 @@
 set(APP_DEPENDENT_MODULES   "lib_tls"
-                            "lib_wifi"
-                            "lib_mbedtls"
-                            "lib_xtcp(7.0.1)"
+                            "xross/lib_wifi(feature/wf200_xk_evk_xu316)"
+                            "xross/lib_mbedtls(main)"
+                            "xross/lib_xtcp(fix/tcp-client-socket-arg)"
                             "lib_logging(3.4.0)"
                             "lib_xassert(4.3.2)")
