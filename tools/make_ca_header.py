@@ -36,6 +36,20 @@ def subject(pem: str) -> str:
         return "unknown"
 
 
+def weak_signature(pem: str) -> str:
+    """The signature algorithm if it is one lib_mbedtls cannot parse
+    (SHA-1 or MD5), otherwise an empty string."""
+    try:
+        out = subprocess.run(["openssl", "x509", "-noout", "-text"],
+                             input=pem, capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    match = re.search(r"Signature Algorithm: (\S+)", out)
+    if match and re.match(r"(sha1|md5|md2)", match.group(1), re.I):
+        return match.group(1)
+    return ""
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -49,7 +63,15 @@ def main() -> None:
         found = certificates(path.read_text())
         if not found:
             sys.exit(f"error: no certificate in {path}")
-        certs += found
+        for pem in found:
+            # lib_mbedtls is built without SHA-1 and MD5, so it cannot parse a
+            # certificate signed with them, even a trusted root
+            weak = weak_signature(pem)
+            if weak:
+                print(f"warning: skipping {subject(pem)}: signed with {weak}, "
+                      "which lib_mbedtls cannot parse", file=sys.stderr)
+                continue
+            certs.append(pem)
 
     guard = args.name.upper() + "_H_"
     lines = [

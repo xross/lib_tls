@@ -39,9 +39,11 @@ must end at one of them. Servers behind content delivery networks may present di
 from different addresses, so include the roots of each certificate authority they use.
 ``tools/make_ca_header.py`` turns PEM files into a C header; on macOS, roots can be exported from
 the system store with ``security find-certificate -a -c "<name>" -p
-/System/Library/Keychains/SystemRootCertificates.keychain``.
+/System/Library/Keychains/SystemRootCertificates.keychain``. It skips, with a warning, any
+certificate signed with SHA-1 or MD5: ``lib_mbedtls`` is built without them and cannot parse
+such a certificate, even as a trusted root. Use the authority's newer root instead.
 
-The example trusts 11 widely used roots: DigiCert Global Root CA, G2 and G3, Starfield G2,
+The example trusts 10 widely used roots: DigiCert Global Root G2 and G3, Starfield G2,
 GlobalSign Root R46, ISRG Root X1 and X2, GTS Root R1 and R4, and Amazon Root CA 1 and 3.
 
 Connections
@@ -132,7 +134,7 @@ Results on XK-EVK-XU316 over WiFi, all TLS 1.3 with ChaCha20-Poly1305:
      - HTTP 403
      - 580 ms
 
-The Mbed TLS memory pool peaked at 63 KB, including the 11 root certificates.
+The Mbed TLS memory pool peaked at 63 KB, including the root certificates.
 
 *************
 API reference

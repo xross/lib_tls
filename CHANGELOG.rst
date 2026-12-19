@@ -8,6 +8,8 @@ lib_tls change log
     certificate verification, SNI and SNTP, served through tls_if
   * ADDED: Example app_tls_client for XK-EVK-XU316 over WiFi
   * ADDED: tools/make_ca_header.py, make_test_certs.sh and run_test_servers.sh
+  * ADDED: tools/make_ca_header.py skips certificates signed with SHA-1 or MD5,
+    which lib_mbedtls cannot parse
 
   * Changes to dependencies:
 
