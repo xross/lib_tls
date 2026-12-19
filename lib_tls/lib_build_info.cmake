@@ -7,7 +7,7 @@ set(LIB_INCLUDES            api
 
 # lib_mbedtls is in xross; lib_xtcp needs the client socket fix of
 # xmos/lib_xtcp pull request #74 until it is released.
-set(LIB_DEPENDENT_MODULES   "xross/lib_mbedtls(main)"
+set(LIB_DEPENDENT_MODULES   "xross/lib_mbedtls(develop)"
                             "xross/lib_xtcp(fix/tcp-client-socket-arg)"
                             "lib_logging(3.4.0)"
                             "lib_xassert(4.3.2)")
